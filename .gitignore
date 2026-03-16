@@ -16,6 +16,7 @@ rerun.txt
 pickle-email-*.html
 *.ruby-version
 *.ruby-gemset
+bin
 
 # Ignore application configuration
 /config/application.yml

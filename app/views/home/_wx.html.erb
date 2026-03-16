@@ -1,16 +1,40 @@
-
-<div class="span4 planet">
-  <h3 class="<%= name %>" data-longitude="<%= wx.longitude %>" data-latitude="<%= wx.latitude %>"><%= displayName %></h3>
-  <p class="temperature"><%= number_with_precision (wx.maximum_temperature-273.15), :precision => 1 %><sup>&deg;C</sup></p>
-  <p class="temperature-description"><%= wx.description.titleize %></p>
-  <p class="location">
-<% if name=="mars" %>
-  <%= link_to wx.name, "http://mars.jpl.nasa.gov/msl/mission/whereistherovernow/", :target => "_blank" %>
-<% else %>
-  <%= link_to wx.name, "##{modal}", "data-toggle" => 'modal' %>
-<% end %>
+<article
+  class="weather-card weather-card--<%= name %>"
+  data-local-weather-card="<%= name == "local" %>">
+  <p class="weather-card__label"><%= display_name %></p>
+  <h2 class="weather-card__title"><%= wx.name.presence || display_name %></h2>
+  <p class="weather-card__temperature">
+    <% if wx.maximum_temperature_celsius.present? %>
+      <%= number_with_precision(wx.maximum_temperature_celsius, precision: 1) %><sup>&deg;C</sup>
+    <% else %>
+      --
+    <% end %>
   </p>
-  <p class="wind-speed"><% if not wx.wind_speed.nil? %><%= number_with_precision wx.wind_speed/1000*3600, :precision => 1 %><% else %>0.0<% end %> km/h</p>
-  <%= link_to retina_image_tag('nasa-logo.png', :size => "75x64", :alt => "NASA", :title => "NASA"), 'http://spaceappschallenge.org' %>
-  <p class="data-feed"><%= link_to 'Data feed', wx.url, :target => '_blank' %></p>
-</div>
+  <p class="weather-card__description"><%= wx.description.to_s.titleize.presence || "Unavailable" %></p>
+  <p class="weather-card__wind">
+    <% if wx.wind_speed_kmh.present? %>
+      <%= number_with_precision(wx.wind_speed_kmh, precision: 1) %> km/h wind
+    <% else %>
+      Wind data unavailable
+    <% end %>
+  </p>
+  <% if name == "local" %>
+    <button type="button" class="weather-card__location-button" data-use-location>
+      Use my location
+    </button>
+    <p class="weather-card__location-status" data-location-status>
+      Click "Use my location". In Safari on macOS, if no prompt appears, open Safari > Settings for This Website > Location and set it to Ask or Allow.
+    </p>
+  <% end %>
+  <p class="weather-card__links">
+    <% if name == "mars" %>
+      <%= link_to "Curiosity rover", "https://mars.nasa.gov/msl/mission/where-is-the-rover/", target: "_blank", rel: "noreferrer" %>
+    <% elsif wx.map_url.present? %>
+      <%= link_to "View map", wx.map_url, target: "_blank", rel: "noreferrer" %>
+    <% end %>
+    <% if wx.url.present? %>
+      <%= link_to "Data feed", wx.url, target: "_blank", rel: "noreferrer" %>
+    <% end %>
+  </p>
+  <%= link_to image_tag("nasa-logo.png", width: 75, height: 64, alt: "NASA"), "https://www.spaceappschallenge.org", target: "_blank", rel: "noreferrer", class: "weather-card__badge" %>
+</article>

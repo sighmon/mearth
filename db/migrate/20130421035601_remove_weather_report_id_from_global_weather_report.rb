@@ -1,4 +1,4 @@
-class RemoveWeatherReportIdFromGlobalWeatherReport < ActiveRecord::Migration
+class RemoveWeatherReportIdFromGlobalWeatherReport < ActiveRecord::Migration[4.2]
  def up
     remove_column :global_weather_reports, :weather_report_id
   end

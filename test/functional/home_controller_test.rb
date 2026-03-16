@@ -1,9 +1,13 @@
 require 'test_helper'
 
-class HomeControllerTest < ActionController::TestCase
+class HomeControllerTest < ActionDispatch::IntegrationTest
   test "should get index" do
-    get :index
+    get root_url
     assert_response :success
   end
 
+  test "should get local weather partial" do
+    get "/home/localwx"
+    assert_response :success
+  end
 end

@@ -1,4 +1,4 @@
-class CreateGlobalWeatherReports < ActiveRecord::Migration
+class CreateGlobalWeatherReports < ActiveRecord::Migration[4.2]
   def change
     create_table :global_weather_reports do |t|
       t.references :weather_report

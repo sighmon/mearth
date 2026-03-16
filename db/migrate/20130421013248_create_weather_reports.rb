@@ -1,4 +1,4 @@
-class CreateWeatherReports < ActiveRecord::Migration
+class CreateWeatherReports < ActiveRecord::Migration[4.2]
   def change
     create_table :weather_reports do |t|
       t.string :name

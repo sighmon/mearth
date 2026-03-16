@@ -1,13 +1,211 @@
-/*
- * This is a manifest file that'll be compiled into application.css, which will include all the files
- * listed below.
- *
- * Any CSS and SCSS file within this directory, lib/assets/stylesheets, vendor/assets/stylesheets,
- * or vendor/assets/stylesheets of plugins, if any, can be referenced here using a relative path.
- *
- * You're free to add application-wide styles to this file and they'll appear at the top of the
- * compiled file, but it's generally better to create a new file per style scope.
- *
- *= require_self
- *= require_tree .
- */
+:root {
+  --page-bg: radial-gradient(circle at top, #19243d 0%, #0a0f1b 55%, #05070d 100%);
+  --panel-bg: rgba(8, 14, 24, 0.76);
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --text-main: #f4efe4;
+  --text-muted: #b8c1d1;
+  --mars: #ff6a3d;
+  --earth: #54c4ff;
+  --local: #d4d8df;
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  --font-display: "Avenir Next", "Trebuchet MS", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text-main);
+  font-family: var(--font-display);
+}
+
+a {
+  color: inherit;
+}
+
+.page-shell {
+  width: min(1120px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.hero__logo {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.35));
+}
+
+.hero__eyebrow {
+  margin: 0 0 12px;
+  color: #ffd79d;
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6rem);
+  line-height: 0.95;
+}
+
+.hero__tagline {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  max-width: 36rem;
+}
+
+.weather-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.weather-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+  padding: 24px;
+  border: 1px solid var(--panel-border);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    var(--panel-bg);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.weather-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -60px -60px auto;
+  width: 180px;
+  height: 180px;
+  border-radius: 999px;
+  opacity: 0.12;
+}
+
+.weather-card--mars::after {
+  background: var(--mars);
+}
+
+.weather-card--earth::after {
+  background: var(--earth);
+}
+
+.weather-card--local::after {
+  background: var(--local);
+}
+
+.weather-card__label {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.weather-card__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.weather-card__temperature {
+  margin: 20px 0 10px;
+  font-size: clamp(3.4rem, 8vw, 5rem);
+  line-height: 0.95;
+}
+
+.weather-card__temperature sup {
+  font-size: 0.4em;
+}
+
+.weather-card__description,
+.weather-card__wind,
+.weather-card__links {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.weather-card__location-button {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+
+.weather-card__location-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.weather-card__location-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.weather-card__location-status {
+  margin: 0 0 14px;
+  color: #ffd79d;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.weather-card__links a {
+  margin-right: 14px;
+}
+
+.weather-card__badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+}
+
+.footer {
+  margin-top: 28px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .weather-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    width: min(100vw - 24px, 1120px);
+    padding-top: 28px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero__logo {
+    max-width: 180px;
+    margin: 0 auto;
+  }
+}

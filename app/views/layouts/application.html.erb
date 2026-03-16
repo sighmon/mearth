@@ -1,23 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <%= display_meta_tags :site => 'Mearth' %>
-  <%= stylesheet_link_tag "application", :media => "all" %>
-  <%= javascript_include_tag :modernizr %>
-
+  <title><%= page_title %></title>
+  <meta name="description" content="<%= meta_description %>">
+  <meta name="keywords" content="<%= meta_keywords %>">
+  <% if @page_canonical.present? %>
+    <link rel="canonical" href="<%= @page_canonical %>">
+  <% end %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <%= csrf_meta_tags %>
-  <%= favicon_link_tag %>
-  <%= analytics_init if Rails.env.production? %>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- 
+  <%= csp_meta_tag %>
+  <%= favicon_link_tag "/favicon.ico" %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
 </head>
 <body>
-
-<div class="container">
-	<%= yield %>
-</div>
-
-<script type="text/javascript" src="https://maps.google.com/maps/api/js?sensor=false"></script>
-<%= javascript_include_tag "application" %>
+  <main class="page-shell">
+    <%= yield %>
+  </main>
 </body>
 </html>

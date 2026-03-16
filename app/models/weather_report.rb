@@ -1,89 +1,95 @@
-class WeatherReport < ActiveRecord::Base
-  attr_accessible :description, :latitude, :longitude, :maximum_temperature, :minimum_temperature, :name, :pressure, :sunrise, :sunset, :wind_direction, :wind_speed, :url, :current_temperature
+class WeatherReport < ApplicationRecord
+  EARTH_DATA_SOURCE_URL = "https://openweathermap.org".freeze
+  MARS_DATA_SOURCE_URL = "https://mars.nasa.gov/msl/weather/".freeze
+  KELVIN_OFFSET = 273.15
 
-  belongs_to :global_weather_report
+  belongs_to :global_weather_report, optional: true
 
-  # require 'debugger'
+  def self.celsius_to_kelvin(celsius)
+    return if celsius.blank?
 
-  def self.celcius_to_kelvin(celcius)
-    return celcius+273.15
+    celsius.to_f + KELVIN_OFFSET
   end
 
-  # not implemented yet
   def self.cardinal_to_bearing(cardinal)
     case cardinal
-      when "N"
-        return 0
-      when "E"
-        return 90
-      when "S"
-        return 180
-      when "W"
-        return 270
-      else
-        return 0
+    when "N"
+      0
+    when "E"
+      90
+    when "S"
+      180
+    when "W"
+      270
+    else
+      0
     end
   end
 
+  def self.placeholder(name:, description:, url:, maximum_temperature: nil, minimum_temperature: nil, wind_speed: nil)
+    new(
+      description: description,
+      name: name,
+      maximum_temperature: maximum_temperature,
+      minimum_temperature: minimum_temperature,
+      wind_speed: wind_speed,
+      url: url
+    )
+  end
+
   def average_temperature
-    (minimum_temperature+maximum_temperature)/2.0
-  end
- 
-  # for data from http://cab.inta-csic.es/rems/rems_weather.xml
-  def self.build_from_xml(xml)
+    return if minimum_temperature.nil? || maximum_temperature.nil?
 
-    doc = Nokogiri.XML(xml)
-
-    WeatherReport.new(
-      description: doc.at_xpath("//atmo_opacity").text,
-      minimum_temperature: celcius_to_kelvin(doc.at_xpath("//min_temp").text.to_f),
-      maximum_temperature: celcius_to_kelvin(doc.at_xpath("//max_temp").text.to_f),
-      wind_speed: doc.at_xpath("//wind_speed").text.to_f,
-      wind_direction: cardinal_to_bearing(doc.at_xpath("//wind_direction").text),
-      name: "Curiosity",
-      pressure: doc.at_xpath("//wind_speed").text.to_f,
-      url: "https://cab.inta-csic.es/rems/marsweather.html"
-    )
-    
+    (minimum_temperature + maximum_temperature) / 2.0
   end
 
-  # json hash from openweathermap.com
   def self.build_from_hash(city)
-    # debugger
-    WeatherReport.new(
-      description: city["weather"].first["description"],
-      name: city["name"],
-      latitude: city["coord"]["lat"],
-      longitude: city["coord"]["lon"],
-      current_temperature: celcius_to_kelvin(city["main"]["temp"]),
-      maximum_temperature: celcius_to_kelvin(city["main"]["temp_max"]),
-      minimum_temperature: celcius_to_kelvin(city["main"]["temp_min"]),
-      wind_speed: city["wind"]["speed"]*1000/3600,
-      wind_direction: city["wind"]["deg"],
-      pressure: city["main"]["pressure"],
-      url: "http://openweathermap.org/city/%s" % city["id"]
+    weather = Array(city["weather"]).first || {}
+    coords = city["coord"] || {}
+    main = city["main"] || {}
+    wind = city["wind"] || {}
+
+    new(
+      description: weather["description"].presence || "Unavailable",
+      name: city["name"].presence || "Unknown location",
+      latitude: coords["lat"],
+      longitude: coords["lon"],
+      current_temperature: celsius_to_kelvin(main["temp"]),
+      maximum_temperature: celsius_to_kelvin(main["temp_max"]),
+      minimum_temperature: celsius_to_kelvin(main["temp_min"]),
+      wind_speed: wind["speed"].to_f * 1000 / 3600,
+      wind_direction: wind["deg"],
+      pressure: main["pressure"],
+      url: city["id"].present? ? format("https://openweathermap.org/city/%<id>s", id: city["id"]) : EARTH_DATA_SOURCE_URL
     )
-   
   end
 
-  # for stream from http://marsweather.ingenology.com/
-  def self.build_from_maas_v1(json)
+  def self.build_from_nasa_feed(json)
+    report = Array(JSON.parse(json)["soles"]).first || {}
 
-    report = JSON.parse(json)["report"]
- 
-    WeatherReport.new(
-      description: report["atmo_opacity"],
+    new(
+      description: report["atmo_opacity"].presence || "Unavailable",
       name: "Curiosity",
-      maximum_temperature: celcius_to_kelvin(report["max_temp"]),
-      minimum_temperature: celcius_to_kelvin(report["min_temp"]),
-      wind_speed: report["wind_speed"],
-      wind_direction: report["wind_direction"],
+      maximum_temperature: celsius_to_kelvin(report["max_temp"]),
+      minimum_temperature: celsius_to_kelvin(report["min_temp"]),
+      wind_speed: report["wind_speed"].is_a?(Numeric) ? report["wind_speed"] : nil,
       wind_direction: cardinal_to_bearing(report["wind_direction"]),
       pressure: report["pressure"],
-      url: "http://marsweather.ingenology.com"
+      url: MARS_DATA_SOURCE_URL
     )
-   
   end
-  
 
+  def maximum_temperature_celsius
+    maximum_temperature && maximum_temperature - KELVIN_OFFSET
+  end
+
+  def wind_speed_kmh
+    wind_speed && wind_speed / 1000 * 3600
+  end
+
+  def map_url
+    return unless latitude.present? && longitude.present?
+
+    "https://www.google.com/maps/search/?api=1&query=#{latitude},#{longitude}"
+  end
 end

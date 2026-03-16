@@ -1,16 +1,27 @@
-<div class="header">
-	<%= retina_image_tag 'mearth.png', :size => "186x220", :alt => "Mearth - Where on Earth is the temperature similar to Mars?", :title => "Mearth - Where on Earth is the temperature similar to Mars?" %>
-	<h1>Mearth</h1>
-	<h2>Where on Earth is the temperature similar to Mars?</h2>
-</div>
-<div class="row-fluid">
-  <%= render "wx", :wx => @mars_wx, :name => "mars", :displayName => "Mars" %>
-  <%= render "wx", :wx => @closest_wx, :modal => "earthModal", :name => "earth", :displayName => "Earth" %>
-  <%= render "wx", :wx => @local_wx, :modal => "localModal", :name => "local", :displayName => "Local" %>
-</div>
-<div class="footer">
-	<p>A 2013 NASA <a href="https://2013.spaceappschallenge.org/project/mearth/">SpaceApps Challenge</a> observing the temperature &amp; wind speed on Mars and trying to match it with somewhere on Earth.</p>
-</div>
-<%= render "modal", :wx => @closest_wx, :modal => "earthModal", :name => "earth", :displayName => "Earth" %>
-<%= render "modal", :wx => @local_wx, :modal => "localModal", :name => "local", :displayName => "Local" %>
-<!-- <img src="data:image/jpeg;base64,<%# @data_uri %>"> -->
+<section class="hero">
+  <%= image_tag "mearth.png",
+      width: 186,
+      height: 220,
+      srcset: "#{image_path('mearth.png')} 1x, #{image_path('mearth@2x.png')} 2x",
+      alt: "Mearth - Where on Earth is the temperature similar to Mars?",
+      class: "hero__logo" %>
+  <div class="hero__copy">
+    <p class="hero__eyebrow">NASA Space Apps 2013</p>
+    <h1>Mearth</h1>
+    <p class="hero__tagline">Where on Earth is the temperature similar to Mars?</p>
+  </div>
+</section>
+
+<section class="weather-grid">
+  <%= render "wx", wx: @mars_wx, name: "mars", display_name: "Mars" %>
+  <%= render "wx", wx: @closest_wx, name: "earth", display_name: "Earth" %>
+  <%= render "wx", wx: @local_wx, name: "local", display_name: "Local" %>
+</section>
+
+<footer class="footer">
+  <p>
+    A 2013 NASA
+    <%= link_to "Space Apps Challenge", "https://2013.spaceappschallenge.org/project/mearth/", target: "_blank", rel: "noreferrer" %>
+    project comparing Mars weather with similar places on Earth.
+  </p>
+</footer>
